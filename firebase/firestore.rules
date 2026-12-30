@@ -1,0 +1,86 @@
+rules_version = '2';
+
+// NINORA Cloud Firestore Security Rules Template
+// Enforces strict role-based access control between elderly users and linked, verified caregivers.
+// Deploy via: firebase deploy --only firestore:rules
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(ownerUid) {
+      return isSignedIn() && request.auth.uid == ownerUid;
+    }
+
+    function isLinkedCaregiver(ownerUid) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/users/$(ownerUid)/caregivers/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(ownerUid)/caregivers/$(request.auth.uid)).data.isVerified == true;
+    }
+
+    function caregiverPermission(ownerUid, field) {
+      return isLinkedCaregiver(ownerUid) &&
+        get(/databases/$(database)/documents/users/$(ownerUid)/caregivers/$(request.auth.uid)).data[field] == true;
+    }
+
+    match /users/{ownerUid} {
+      allow read: if isOwner(ownerUid) || isLinkedCaregiver(ownerUid);
+      allow create, update, delete: if isOwner(ownerUid);
+
+      match /caregivers/{caregiverUid} {
+        allow read: if isOwner(ownerUid) || request.auth.uid == caregiverUid;
+        allow write: if isOwner(ownerUid);
+      }
+
+      match /family_members/{memberId} {
+        allow read: if isOwner(ownerUid) || isLinkedCaregiver(ownerUid);
+        allow write: if isOwner(ownerUid) || caregiverPermission(ownerUid, 'canEditMemories');
+      }
+
+      match /memories/{memoryId} {
+        allow read: if isOwner(ownerUid) || isLinkedCaregiver(ownerUid);
+        allow write: if isOwner(ownerUid) || caregiverPermission(ownerUid, 'canEditMemories');
+      }
+
+      match /photos/{photoId} {
+        allow read: if isOwner(ownerUid) || isLinkedCaregiver(ownerUid);
+        allow write: if isOwner(ownerUid) || caregiverPermission(ownerUid, 'canEditMemories');
+      }
+
+      match /medications/{medId} {
+        allow read: if isOwner(ownerUid) || isLinkedCaregiver(ownerUid);
+        allow write: if isOwner(ownerUid) || caregiverPermission(ownerUid, 'canEditMedications');
+      }
+
+      match /routines/{routineId} {
+        allow read: if isOwner(ownerUid) || caregiverPermission(ownerUid, 'canViewRoutineLogs');
+        allow write: if isOwner(ownerUid) || caregiverPermission(ownerUid, 'canViewRoutineLogs');
+      }
+
+      match /emergency_contacts/{contactId} {
+        allow read: if isOwner(ownerUid) || isLinkedCaregiver(ownerUid);
+        allow write: if isOwner(ownerUid) || isLinkedCaregiver(ownerUid);
+      }
+
+      match /game_sessions/{sessionId} {
+        allow read: if isOwner(ownerUid) || caregiverPermission(ownerUid, 'canViewRoutineLogs');
+        allow create, update: if isOwner(ownerUid);
+        allow delete: if isOwner(ownerUid);
+      }
+
+      match /notifications/{notificationId} {
+        allow read, update: if isOwner(ownerUid) || isLinkedCaregiver(ownerUid);
+        allow create: if isOwner(ownerUid) || isLinkedCaregiver(ownerUid);
+        allow delete: if isOwner(ownerUid);
+      }
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

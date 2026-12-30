@@ -1,0 +1,63 @@
+<resources>
+    <string name="app_name">NINORA</string>
+    <string name="app_tagline">Your Caring Memory Companion</string>
+    <string name="welcome_title">Welcome to Ninora</string>
+    <string name="elderly_login">Elderly / User\nLog In</string>
+    <string name="caregiver_login">Caregiver\nLog In</string>
+    <string name="email_or_phone">Email or Phone Number</string>
+    <string name="password">Password</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="log_in">LOG IN</string>
+    <string name="voice_login">Or Log in with Voice Recognition</string>
+    <string name="register_prompt">New to Ninora? Register Here</string>
+    <string name="caregiver_setup_link">Caregiver Setup / Link Account</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_memories">Memories</string>
+    <string name="nav_assistant">Assistant</string>
+    <string name="nav_games">Games</string>
+    <string name="nav_profile">Profile</string>
+
+    <string name="good_morning">Good Morning, %1$s!</string>
+    <string name="family_thinking">Your family is thinking of you today</string>
+    <string name="talk_to_ninora">TAP TO SPEAK TO NINORA</string>
+    <string name="caregiver_mode">Caregiver Mode</string>
+    <string name="upcoming_medication">Upcoming Medication</string>
+    <string name="todays_schedule">Today\'s Schedule</string>
+    <string name="family_and_memories">Family &amp; Memories</string>
+    <string name="brain_games">Brain Games</string>
+    <string name="emergency_call_family">EMERGENCY - CALL FAMILY</string>
+
+    <string name="ai_assistant_title">AI Memory Assistant</string>
+    <string name="online_label">Online</string>
+    <string name="verified_only">Verified Only</string>
+    <string name="verified_answer">AI Verified Answer</string>
+    <string name="ask_placeholder">Ask about family, schedule, or memories…</string>
+    <string name="tap_to_speak_bilingual">Tap to Speak / பேசவும்</string>
+    <string name="missing_memory_answer">I don\'t have verified information about that yet. Please ask your caregiver to add it to your memory book.</string>
+
+    <string name="family_memory_book">Family Memory Book</string>
+    <string name="search_family">Search family members…</string>
+    <string name="add_family_member">+ Caregiver: Add New Family Member</string>
+
+    <string name="memory_journal">Memory Journal</string>
+    <string name="record_new_memory">+ Record a New Memory</string>
+
+    <string name="medication_reminders">Medication Reminders</string>
+    <string name="need_help_call_caregiver">Need Help? Call Caregiver</string>
+
+    <!-- Phase 4 & 5 Strings -->
+    <string name="caregiver_hub_title">Caregiver Hub</string>
+    <string name="routine_reminder_title">Routine Reminder</string>
+    <string name="medication_reminder_title">Medication Alert</string>
+    <string name="language_audio_title">Language &amp; Audio</string>
+    <string name="activity_log_title">Activity Log &amp; Alerts</string>
+    <string name="manage_memories_title">Manage Memories &amp; Tags</string>
+    <string name="linked_accounts_title">Linked Accounts &amp; Sharing</string>
+    <string name="memory_quiz_title">Personal Memory Quiz</string>
+    <string name="help_guide_title">Help &amp; Accessibility Guide</string>
+    <string name="backup_sync_title">Backup, Sync &amp; Settings</string>
+    <string name="notification_permission_title">Enable Gentle Reminders?</string>
+    <string name="notification_permission_body">Allow notifications so NINORA can deliver calm medication and routine reminders.</string>
+    <string name="missed_activity_disclaimer">Note: Missing a tap in the app does not confirm that a medication was skipped or an activity was missed.</string>
+</resources>

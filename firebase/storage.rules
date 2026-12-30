@@ -1,0 +1,49 @@
+rules_version = '2';
+
+// NINORA Firebase Storage Security Rules Template
+// Restricts family photos, journal images, and optional voice recordings to the owner
+// and verified linked caregivers with strict file size and content-type checks.
+// Deploy via: firebase deploy --only storage
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(ownerUid) {
+      return isSignedIn() && request.auth.uid == ownerUid;
+    }
+
+    function isImageOrAudio() {
+      return request.resource.contentType.matches('image/.*')
+          || request.resource.contentType.matches('audio/.*');
+    }
+
+    function withinSizeLimit() {
+      return request.resource.size < 10 * 1024 * 1024; // 10 MB max
+    }
+
+    match /users/{ownerUid}/{folder}/{fileName} {
+      allow read: if isOwner(ownerUid)
+        || (isSignedIn()
+          && firestore.exists(/databases/(default)/documents/users/$(ownerUid)/caregivers/$(request.auth.uid))
+          && firestore.get(/databases/(default)/documents/users/$(ownerUid)/caregivers/$(request.auth.uid)).data.isVerified == true);
+
+      allow write: if (folder == 'photos' || folder == 'audio' || folder == 'family')
+        && isImageOrAudio()
+        && withinSizeLimit()
+        && (isOwner(ownerUid)
+          || (isSignedIn()
+            && firestore.exists(/databases/(default)/documents/users/$(ownerUid)/caregivers/$(request.auth.uid))
+            && firestore.get(/databases/(default)/documents/users/$(ownerUid)/caregivers/$(request.auth.uid)).data.canEditMemories == true));
+
+      allow delete: if isOwner(ownerUid);
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
