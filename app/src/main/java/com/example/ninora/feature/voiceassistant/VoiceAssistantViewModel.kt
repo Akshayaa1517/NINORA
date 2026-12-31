@@ -1,5 +1,6 @@
 package com.example.ninora.feature.voiceassistant
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.ninora.data.ai.SpeechToTextService
@@ -28,28 +29,50 @@ class VoiceAssistantViewModel @Inject constructor(
     val uiState: StateFlow<VoiceAssistantUiState> = _uiState.asStateFlow()
 
     init {
+        Log.d("NINORA_VOICE", "VoiceAssistantViewModel initialized")
         viewModelScope.launch {
             preferencesRepository.preferences.collect { prefs ->
+                Log.d("NINORA_VOICE", "Preferences updated. LanguageCode: ${prefs.languageCode}")
                 _uiState.update { it.copy(languageCode = prefs.languageCode) }
             }
         }
     }
 
     fun onEvent(event: VoiceAssistantUiEvent) {
+        Log.d("NINORA_VOICE", "VoiceAssistantViewModel event received: $event")
         when (event) {
             VoiceAssistantUiEvent.ToggleListening -> {
-                if (_uiState.value.isListening) stopListening() else startListening()
+                if (_uiState.value.isListening) {
+                    Log.d("NINORA_VOICE", "ToggleListening: currently listening -> stopping")
+                    stopListening()
+                } else {
+                    Log.d("NINORA_VOICE", "ToggleListening: currently idle -> starting")
+                    startListening()
+                }
             }
-            VoiceAssistantUiEvent.StopListening -> stopListening()
-            VoiceAssistantUiEvent.OnMicPermissionGranted -> startListening()
-            is VoiceAssistantUiEvent.LanguageChanged -> viewModelScope.launch {
-                setLanguagePreferenceUseCase(event.languageCode)
+            VoiceAssistantUiEvent.StopListening -> {
+                Log.d("NINORA_VOICE", "StopListening event triggered")
+                stopListening()
             }
-            is VoiceAssistantUiEvent.QuickCommand -> handleSpokenText(event.command)
+            VoiceAssistantUiEvent.OnMicPermissionGranted -> {
+                Log.d("NINORA_VOICE", "OnMicPermissionGranted event triggered -> starting")
+                startListening()
+            }
+            is VoiceAssistantUiEvent.LanguageChanged -> {
+                Log.d("NINORA_VOICE", "LanguageChanged event: ${event.languageCode}")
+                viewModelScope.launch {
+                    setLanguagePreferenceUseCase(event.languageCode)
+                }
+            }
+            is VoiceAssistantUiEvent.QuickCommand -> {
+                Log.d("NINORA_VOICE", "QuickCommand event: ${event.command}")
+                handleSpokenText(event.command)
+            }
         }
     }
 
     private fun startListening() {
+        Log.d("NINORA_VOICE", "startListening invoked. Language: ${_uiState.value.languageCode}")
         _uiState.update {
             it.copy(
                 isListening = true,
@@ -60,10 +83,12 @@ class VoiceAssistantViewModel @Inject constructor(
         speechToTextService.startListening(
             languageCode = _uiState.value.languageCode,
             onResult = { spoken ->
+                Log.d("NINORA_VOICE", "SpeechToText onResult callback received: '$spoken'")
                 _uiState.update { it.copy(isListening = false) }
                 handleSpokenText(spoken)
             },
             onError = { error ->
+                Log.e("NINORA_VOICE", "SpeechToText onError callback received: $error")
                 _uiState.update {
                     it.copy(
                         isListening = false,
@@ -76,6 +101,7 @@ class VoiceAssistantViewModel @Inject constructor(
     }
 
     private fun stopListening() {
+        Log.d("NINORA_VOICE", "stopListening invoked")
         speechToTextService.stopListening()
         _uiState.update {
             it.copy(
@@ -87,7 +113,11 @@ class VoiceAssistantViewModel @Inject constructor(
 
     private fun handleSpokenText(text: String) {
         val cleaned = text.trim()
-        if (cleaned.isEmpty()) return
+        Log.d("NINORA_VOICE", "handleSpokenText: '$cleaned'")
+        if (cleaned.isEmpty()) {
+            Log.w("NINORA_VOICE", "handleSpokenText: empty text, ignoring")
+            return
+        }
         _uiState.update {
             it.copy(
                 lastHeardText = cleaned,
@@ -96,7 +126,9 @@ class VoiceAssistantViewModel @Inject constructor(
             )
         }
         viewModelScope.launch {
+            Log.d("NINORA_VOICE", "Querying AskMemoryAssistantUseCase with query: '$cleaned'")
             val reply = askMemoryAssistantUseCase(cleaned, _uiState.value.languageCode)
+            Log.d("NINORA_VOICE", "Backend reply received. IsVerified: ${reply.isVerified}, text length: ${reply.text.length}")
             _uiState.update {
                 it.copy(
                     assistantReply = reply.text,
@@ -109,6 +141,7 @@ class VoiceAssistantViewModel @Inject constructor(
     }
 
     override fun onCleared() {
+        Log.d("NINORA_VOICE", "VoiceAssistantViewModel onCleared called -> releasing TTS and STT")
         super.onCleared()
         speechToTextService.stopListening()
         textToSpeechService.stop()

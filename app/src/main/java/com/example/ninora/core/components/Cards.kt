@@ -552,7 +552,7 @@ fun AccessibilitySettingsCard(
                 )
             }
             if (checked != null && onCheckedChange != null) {
-                Switch(checked = checked, onCheckedChange = onCheckedChange)
+                GlassToggleSwitch(checked = checked, onCheckedChange = onCheckedChange)
             }
         }
     }

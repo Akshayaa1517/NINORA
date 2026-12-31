@@ -36,6 +36,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -45,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ninora.R
 import com.example.ninora.core.components.AppTextField
+import com.example.ninora.core.components.GlassCard
 import com.example.ninora.core.components.PasswordTextField
 import com.example.ninora.core.components.PrimaryButton
 import com.example.ninora.core.components.SecondaryButton
@@ -79,9 +82,18 @@ fun LoginScreen(
         )
     }
 
-    Surface(
-        modifier = modifier.fillMaxSize(),
-        color = MaterialTheme.colorScheme.surface
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.background,
+                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                        MaterialTheme.colorScheme.background
+                    )
+                )
+            )
     ) {
         Column(
             modifier = Modifier
@@ -93,16 +105,16 @@ fun LoginScreen(
                 .padding(horizontal = 24.dp, vertical = 20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
 
-            // Brand logo mark matching Figma Screen 01
+            // Brand logo mark
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center
             ) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(48.dp)
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.primaryContainer),
                     contentAlignment = Alignment.Center
@@ -111,10 +123,10 @@ fun LoginScreen(
                         imageVector = Icons.Rounded.Psychology,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(28.dp)
+                        modifier = Modifier.size(30.dp)
                     )
                 }
-                Spacer(modifier = Modifier.width(10.dp))
+                Spacer(modifier = Modifier.width(12.dp))
                 Text(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.displaySmall.copy(
@@ -124,7 +136,7 @@ fun LoginScreen(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.app_tagline),
                 style = MaterialTheme.typography.bodyMedium,
@@ -132,122 +144,128 @@ fun LoginScreen(
                 textAlign = TextAlign.Center
             )
 
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-            Text(
-                text = stringResource(R.string.welcome_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            SegmentedToggle(
-                options = listOf(
-                    stringResource(R.string.elderly_login),
-                    stringResource(R.string.caregiver_login)
-                ),
-                selectedIndex = if (uiState.selectedRole == UserRole.ELDERLY) 0 else 1,
-                onOptionSelected = { index ->
-                    onEvent(
-                        LoginUiEvent.RoleChanged(
-                            if (index == 0) UserRole.ELDERLY else UserRole.CAREGIVER
-                        )
-                    )
-                }
-            )
-
-            Spacer(modifier = Modifier.height(20.dp))
-
-            AppTextField(
-                value = uiState.identifier,
-                onValueChange = { onEvent(LoginUiEvent.IdentifierChanged(it)) },
-                label = stringResource(R.string.email_or_phone),
-                placeholder = "rajesh@example.com",
-                errorMessage = uiState.identifierError,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Email,
-                    imeAction = ImeAction.Next
-                )
-            )
-
-            Spacer(modifier = Modifier.height(14.dp))
-
-            PasswordTextField(
-                value = uiState.password,
-                onValueChange = { onEvent(LoginUiEvent.PasswordChanged(it)) },
-                label = stringResource(R.string.password),
-                errorMessage = uiState.passwordError,
-                keyboardOptions = KeyboardOptions(
-                    keyboardType = KeyboardType.Password,
-                    imeAction = ImeAction.Done
-                ),
-                keyboardActions = KeyboardActions(
-                    onDone = { onEvent(LoginUiEvent.SubmitLogin) }
-                )
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+            // Glass Container for Login form
+            GlassCard(
+                modifier = Modifier.fillMaxWidth()
             ) {
-                TextButton(onClick = { onEvent(LoginUiEvent.ShowForgotPasswordInfo) }) {
-                    Text(
-                        text = stringResource(R.string.forgot_password),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-
-            if (uiState.generalError != null) {
                 Text(
-                    text = uiState.generalError,
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodyMedium,
+                    text = stringResource(R.string.welcome_title),
+                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(bottom = 10.dp)
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                SegmentedToggle(
+                    options = listOf(
+                        stringResource(R.string.elderly_login),
+                        stringResource(R.string.caregiver_login)
+                    ),
+                    selectedIndex = if (uiState.selectedRole == UserRole.ELDERLY) 0 else 1,
+                    onOptionSelected = { index ->
+                        onEvent(
+                            LoginUiEvent.RoleChanged(
+                                if (index == 0) UserRole.ELDERLY else UserRole.CAREGIVER
+                            )
+                        )
+                    }
+                )
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                AppTextField(
+                    value = uiState.identifier,
+                    onValueChange = { onEvent(LoginUiEvent.IdentifierChanged(it)) },
+                    label = stringResource(R.string.email_or_phone),
+                    placeholder = "rajesh@example.com",
+                    errorMessage = uiState.identifierError,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                PasswordTextField(
+                    value = uiState.password,
+                    onValueChange = { onEvent(LoginUiEvent.PasswordChanged(it)) },
+                    label = stringResource(R.string.password),
+                    errorMessage = uiState.passwordError,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = { onEvent(LoginUiEvent.SubmitLogin) }
+                    )
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = { onEvent(LoginUiEvent.ShowForgotPasswordInfo) }) {
+                        Text(
+                            text = stringResource(R.string.forgot_password),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+
+                if (uiState.generalError != null) {
+                    Text(
+                        text = uiState.generalError,
+                        color = MaterialTheme.colorScheme.error,
+                        style = MaterialTheme.typography.bodyMedium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                PrimaryButton(
+                    text = stringResource(R.string.log_in),
+                    onClick = { onEvent(LoginUiEvent.SubmitLogin) },
+                    loading = uiState.isLoading && !uiState.isVoiceListening
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    HorizontalDivider(modifier = Modifier.weight(1f), color = NinoraTheme.colors.border)
+                    Text(
+                        text = "  or  ",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    HorizontalDivider(modifier = Modifier.weight(1f), color = NinoraTheme.colors.border)
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                SecondaryButton(
+                    text = stringResource(R.string.voice_login),
+                    onClick = { onEvent(LoginUiEvent.StartVoiceLogin) },
+                    leadingIcon = Icons.Rounded.Mic,
+                    enabled = !uiState.isLoading
                 )
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
-
-            PrimaryButton(
-                text = stringResource(R.string.log_in),
-                onClick = { onEvent(LoginUiEvent.SubmitLogin) },
-                loading = uiState.isLoading && !uiState.isVoiceListening
-            )
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                HorizontalDivider(modifier = Modifier.weight(1f), color = NinoraTheme.colors.border)
-                Text(
-                    text = "  or  ",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                HorizontalDivider(modifier = Modifier.weight(1f), color = NinoraTheme.colors.border)
-            }
-
-            Spacer(modifier = Modifier.height(18.dp))
-
-            SecondaryButton(
-                text = stringResource(R.string.voice_login),
-                onClick = { onEvent(LoginUiEvent.StartVoiceLogin) },
-                leadingIcon = Icons.Rounded.Mic,
-                enabled = !uiState.isLoading
-            )
-
-            Spacer(modifier = Modifier.height(28.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
             Text(
                 text = stringResource(R.string.register_prompt),
-                style = MaterialTheme.typography.labelLarge,
+                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .clickable { onEvent(LoginUiEvent.ShowRegisterInfo) }
@@ -263,7 +281,7 @@ fun LoginScreen(
                     .padding(vertical = 6.dp)
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "Demo mode stores data locally on this device.\nNot a medical diagnosis or emergency monitoring service.",
                 style = MaterialTheme.typography.bodySmall,
