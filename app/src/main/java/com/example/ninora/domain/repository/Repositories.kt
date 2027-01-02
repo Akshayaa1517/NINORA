@@ -20,6 +20,7 @@ interface PreferencesRepository {
     suspend fun setDarkTheme(enabled: Boolean)
     suspend fun setReducedMotion(enabled: Boolean)
     suspend fun setSampleDataSeeded(seeded: Boolean)
+    suspend fun updateProfile(name: String, email: String, phone: String, age: Int?, photoUri: String?)
 }
 
 interface AuthRepository {

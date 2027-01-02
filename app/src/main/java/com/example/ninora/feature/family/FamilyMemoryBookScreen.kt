@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import com.example.ninora.R
 import com.example.ninora.core.components.AppTextField
 import com.example.ninora.core.components.AppTopBar
+import com.example.ninora.core.components.AuroraBackground
 import com.example.ninora.core.components.EmptyState
 import com.example.ninora.core.components.FamilyMemberCard
 import com.example.ninora.core.components.PrimaryButton
@@ -123,11 +124,10 @@ fun FamilyMemoryBookScreen(
         )
     }
 
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
+    AuroraBackground(modifier = modifier, variant = 1) {
+        Column(
+            modifier = Modifier.fillMaxSize()
+        ) {
         AppTopBar(
             title = stringResource(R.string.family_memory_book),
             onBackClick = onBackClick
@@ -183,5 +183,6 @@ fun FamilyMemoryBookScreen(
             onClick = { onEvent(FamilyMemoryBookUiEvent.OpenAddDialog) },
             modifier = Modifier.padding(16.dp)
         )
+      }
     }
 }

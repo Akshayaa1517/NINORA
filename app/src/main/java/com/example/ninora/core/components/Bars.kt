@@ -139,16 +139,16 @@ fun BottomNavigationBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 24.dp, vertical = 12.dp),
         contentAlignment = Alignment.Center
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(NinoraRadii.xLarge),
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.84f),
-            border = BorderStroke(1.2.dp, Color.White.copy(alpha = 0.24f)),
-            shadowElevation = 12.dp,
-            tonalElevation = 6.dp
+            shape = RoundedCornerShape(35.dp),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.88f),
+            border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.35f)),
+            shadowElevation = 18.dp,
+            tonalElevation = 8.dp
         ) {
             Box(
                 modifier = Modifier
@@ -156,9 +156,9 @@ fun BottomNavigationBar(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                Color.White.copy(alpha = 0.12f),
+                                Color.White.copy(alpha = 0.25f),
                                 Color.Transparent,
-                                Color.Black.copy(alpha = 0.08f)
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.18f)
                             )
                         )
                     )
@@ -166,7 +166,7 @@ fun BottomNavigationBar(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(70.dp)
+                        .height(72.dp)
                         .padding(horizontal = 8.dp),
                     horizontalArrangement = Arrangement.SpaceEvenly,
                     verticalAlignment = Alignment.CenterVertically
@@ -189,53 +189,33 @@ fun BottomNavigationBar(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
                         ) {
-                            if (item.isPrimaryCenter) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .clip(CircleShape)
-                                        .background(
-                                            if (isSelected) MaterialTheme.colorScheme.primary
-                                            else MaterialTheme.colorScheme.primaryContainer
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = item.icon,
-                                        contentDescription = item.label,
-                                        tint = if (isSelected) Color.White else MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(20.dp)
-                                    )
-                                }
-                            } else {
-                                Box(
-                                    modifier = Modifier
-                                        .then(
-                                            if (isSelected) {
-                                                Modifier
-                                                    .clip(RoundedCornerShape(NinoraRadii.pill))
-                                                    .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f))
-                                                    .padding(horizontal = 12.dp, vertical = 4.dp)
-                                            } else {
-                                                Modifier.padding(vertical = 4.dp)
-                                            }
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = item.icon,
-                                        contentDescription = item.label,
-                                        tint = tint,
-                                        modifier = Modifier.size(22.dp)
-                                    )
-                                }
+                            Box(
+                                modifier = Modifier
+                                    .then(
+                                        if (isSelected) {
+                                            Modifier
+                                                .clip(RoundedCornerShape(NinoraRadii.pill))
+                                                .background(MaterialTheme.colorScheme.primaryContainer)
+                                                .padding(horizontal = 14.dp, vertical = 6.dp)
+                                        } else {
+                                            Modifier.padding(vertical = 6.dp)
+                                        }
+                                    ),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = item.icon,
+                                    contentDescription = item.label,
+                                    tint = tint,
+                                    modifier = Modifier.size(24.dp)
+                                )
                             }
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = item.label,
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                    fontSize = 10.sp
+                                    fontSize = 11.sp
                                 ),
                                 color = tint,
                                 maxLines = 1,

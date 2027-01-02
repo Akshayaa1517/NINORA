@@ -13,6 +13,7 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Label
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -73,11 +74,17 @@ import com.example.ninora.feature.memories.ManageMemoriesTagsScreen
 import com.example.ninora.feature.memories.ManageMemoriesViewModel
 import com.example.ninora.feature.memoryassistant.MemoryAssistantScreen
 import com.example.ninora.feature.memoryassistant.MemoryAssistantViewModel
+import com.example.ninora.feature.music.MusicHomeScreen
+import com.example.ninora.feature.music.MusicPlayerScreen
+import com.example.ninora.feature.music.MusicPreferencesScreen
+import com.example.ninora.feature.music.MusicViewModel
 import com.example.ninora.feature.notifications.MedicationNotificationScreen
 import com.example.ninora.feature.notifications.RoutineNotificationScreen
 import com.example.ninora.feature.photomemory.PhotoUnderstandingScreen
 import com.example.ninora.feature.photomemory.PhotoUnderstandingViewModel
+import com.example.ninora.feature.profile.SettingsScreen
 import com.example.ninora.feature.profile.UserProfileScreen
+import com.example.ninora.feature.splash.SplashScreen
 import com.example.ninora.feature.reports.EngagementReportsScreen
 import com.example.ninora.feature.routine.DailyRoutineScreen
 import com.example.ninora.feature.routine.DailyRoutineViewModel
@@ -100,6 +107,7 @@ fun NinoraNavHost(
     onFontScaleChange: (Float) -> Unit,
     onDarkThemeChange: (Boolean) -> Unit,
     onReducedMotionChange: (Boolean) -> Unit,
+    onUpdateProfile: (String, String, String, Int?, String?) -> Unit,
     onLogout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -109,12 +117,9 @@ fun NinoraNavHost(
     val currentDestination = navBackStackEntry?.destination
     val brainGamesVm: BrainGamesViewModel = hiltViewModel()
     val caregiverOpsVm: CaregiverOpsViewModel = hiltViewModel()
+    val musicVm: MusicViewModel = hiltViewModel()
 
-    val startDestination: NinoraRoute = if (preferences.isLoggedIn) {
-        if (preferences.userRole == UserRole.CAREGIVER) NinoraRoute.CaregiverDashboard else NinoraRoute.Home
-    } else {
-        NinoraRoute.Login
-    }
+    val startDestination: NinoraRoute = NinoraRoute.Splash
 
     val onCallPhone: (String) -> Unit = { phone ->
         val clean = phone.trim()
@@ -152,16 +157,16 @@ fun NinoraNavHost(
         BottomNavItem("home", stringResource(R.string.nav_home), Icons.Rounded.Home),
         BottomNavItem("family", stringResource(R.string.nav_memories), Icons.Rounded.Groups),
         BottomNavItem("assistant", stringResource(R.string.nav_assistant), Icons.Rounded.Mic, isPrimaryCenter = true),
-        BottomNavItem("games", stringResource(R.string.nav_games), Icons.Rounded.Extension),
-        BottomNavItem("profile", stringResource(R.string.nav_profile), Icons.Rounded.Person)
+        BottomNavItem("profile", stringResource(R.string.nav_profile), Icons.Rounded.Person),
+        BottomNavItem("settings", "Settings", Icons.Rounded.Settings)
     )
 
     val caregiverBottomItems = listOf(
         BottomNavItem("cg_hub", "Hub", Icons.Rounded.AdminPanelSettings),
         BottomNavItem("cg_reports", "Reports", Icons.Rounded.Assessment),
         BottomNavItem("cg_logs", "Alerts", Icons.Rounded.History),
-        BottomNavItem("cg_tags", "Memories", Icons.Rounded.Label),
-        BottomNavItem("profile", stringResource(R.string.nav_profile), Icons.Rounded.Person)
+        BottomNavItem("profile", stringResource(R.string.nav_profile), Icons.Rounded.Person),
+        BottomNavItem("settings", "Settings", Icons.Rounded.Settings)
     )
 
     val selectedTabKey = if (useCaregiverBar) {
@@ -171,10 +176,15 @@ fun NinoraNavHost(
             currentDestination?.hasRoute<NinoraRoute.ManageMemoriesTags>() == true ||
                 currentDestination?.hasRoute<NinoraRoute.MemorySearch>() == true ||
                 currentDestination?.hasRoute<NinoraRoute.FamilyMemoryBook>() == true -> "cg_tags"
-            currentDestination?.hasRoute<NinoraRoute.UserProfile>() == true ||
+            currentDestination?.hasRoute<NinoraRoute.Settings>() == true ||
                 currentDestination?.hasRoute<NinoraRoute.LanguageAudioSettings>() == true ||
                 currentDestination?.hasRoute<NinoraRoute.TamilInterface>() == true ||
-                currentDestination?.hasRoute<NinoraRoute.HelpAccessibilityGuide>() == true -> "profile"
+                currentDestination?.hasRoute<NinoraRoute.HelpAccessibilityGuide>() == true ||
+                currentDestination?.hasRoute<NinoraRoute.BackupSyncSettings>() == true ||
+                currentDestination?.hasRoute<NinoraRoute.LinkedAccountsSharing>() == true ||
+                currentDestination?.hasRoute<NinoraRoute.EmergencyContactSetup>() == true ||
+                currentDestination?.hasRoute<NinoraRoute.CaregiverAccess>() == true -> "settings"
+            currentDestination?.hasRoute<NinoraRoute.UserProfile>() == true -> "profile"
             else -> "cg_hub"
         }
     } else {
@@ -184,6 +194,9 @@ fun NinoraNavHost(
                 currentDestination?.hasRoute<NinoraRoute.MedicationReminders>() == true ||
                 currentDestination?.hasRoute<NinoraRoute.RoutineNotification>() == true ||
                 currentDestination?.hasRoute<NinoraRoute.MedicationNotification>() == true ||
+                currentDestination?.hasRoute<NinoraRoute.MusicHome>() == true ||
+                currentDestination?.hasRoute<NinoraRoute.MusicPreferences>() == true ||
+                currentDestination?.hasRoute<NinoraRoute.MusicPlayer>() == true ||
                 currentDestination?.hasRoute<NinoraRoute.EmergencyAssistance>() == true -> "home"
             currentDestination?.hasRoute<NinoraRoute.FamilyMemoryBook>() == true ||
                 currentDestination?.hasRoute<NinoraRoute.MemoryJournal>() == true ||
@@ -200,18 +213,24 @@ fun NinoraNavHost(
                 currentDestination?.hasRoute<NinoraRoute.PicturePuzzleGame>() == true ||
                 currentDestination?.hasRoute<NinoraRoute.MemoryQuizGame>() == true ||
                 currentDestination?.hasRoute<NinoraRoute.GameCompletion>() == true -> "games"
-            currentDestination?.hasRoute<NinoraRoute.UserProfile>() == true ||
-                currentDestination?.hasRoute<NinoraRoute.CaregiverAccess>() == true ||
+            currentDestination?.hasRoute<NinoraRoute.Settings>() == true ||
                 currentDestination?.hasRoute<NinoraRoute.LanguageAudioSettings>() == true ||
                 currentDestination?.hasRoute<NinoraRoute.TamilInterface>() == true ||
-                currentDestination?.hasRoute<NinoraRoute.HelpAccessibilityGuide>() == true -> "profile"
+                currentDestination?.hasRoute<NinoraRoute.HelpAccessibilityGuide>() == true ||
+                currentDestination?.hasRoute<NinoraRoute.BackupSyncSettings>() == true ||
+                currentDestination?.hasRoute<NinoraRoute.LinkedAccountsSharing>() == true ||
+                currentDestination?.hasRoute<NinoraRoute.EmergencyContactSetup>() == true ||
+                currentDestination?.hasRoute<NinoraRoute.CaregiverAccess>() == true -> "settings"
+            currentDestination?.hasRoute<NinoraRoute.UserProfile>() == true -> "profile"
             else -> "home"
         }
     }
 
     val showBottomBar = currentDestination != null &&
         !currentDestination.hasRoute<NinoraRoute.Login>() &&
-        !currentDestination.hasRoute<NinoraRoute.VoiceAssistant>()
+        !currentDestination.hasRoute<NinoraRoute.VoiceAssistant>() &&
+        !currentDestination.hasRoute<NinoraRoute.MusicPlayer>() &&
+        !currentDestination.hasRoute<NinoraRoute.Splash>()
 
     fun navigateTopLevel(route: NinoraRoute) {
         navController.navigate(route) {
@@ -260,6 +279,7 @@ fun NinoraNavHost(
                             "cg_logs" -> navigateTopLevel(NinoraRoute.CaregiverActivityLog)
                             "cg_tags" -> navigateTopLevel(NinoraRoute.ManageMemoriesTags)
                             "profile" -> navigateTopLevel(NinoraRoute.UserProfile)
+                            "settings" -> navigateTopLevel(NinoraRoute.Settings)
                         }
                     }
                 )
@@ -273,6 +293,27 @@ fun NinoraNavHost(
                 .fillMaxSize()
                 .padding(bottom = innerPadding.calculateBottomPadding())
         ) {
+            // ===== SPLASH SCREEN =====
+            composable<NinoraRoute.Splash> {
+                SplashScreen(
+                    onSplashFinished = {
+                        val dest = if (preferences.isLoggedIn) {
+                            if (preferences.userRole == UserRole.CAREGIVER) {
+                                NinoraRoute.CaregiverDashboard
+                            } else {
+                                NinoraRoute.Home
+                            }
+                        } else {
+                            NinoraRoute.Login
+                        }
+                        navController.navigate(dest) {
+                            popUpTo<NinoraRoute.Splash> { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
+
             // ===== PHASE 1 (Screens 01–06) =====
             composable<NinoraRoute.Login> {
                 val vm: LoginViewModel = hiltViewModel()
@@ -310,6 +351,7 @@ fun NinoraNavHost(
                     onNavigateActivities = { navigateTopLevel(NinoraRoute.ActivityRecommendations) },
                     onNavigateMedications = { navController.navigate(NinoraRoute.MedicationReminders) },
                     onNavigateEmergency = { navController.navigate(NinoraRoute.EmergencyAssistance) },
+                    onNavigateMusic = { navController.navigate(NinoraRoute.MusicHome) },
                     onNavigateCaregiverHub = { navController.navigate(NinoraRoute.CaregiverDashboard) }
                 )
             }
@@ -478,11 +520,20 @@ fun NinoraNavHost(
             composable<NinoraRoute.UserProfile> {
                 UserProfileScreen(
                     preferences = preferences,
+                    onUpdateProfile = onUpdateProfile,
+                    onOpenSettings = { navigateTopLevel(NinoraRoute.Settings) },
+                    onBackClick = { navController.popBackStack() }
+                )
+            }
+
+            composable<NinoraRoute.Settings> {
+                SettingsScreen(
+                    preferences = preferences,
                     onLanguageChange = onLanguageChange,
                     onFontScaleChange = onFontScaleChange,
                     onDarkThemeChange = onDarkThemeChange,
                     onReducedMotionChange = onReducedMotionChange,
-                    onOpenEmergencyContacts = { navController.navigate(NinoraRoute.EmergencyAssistance) },
+                    onOpenEmergencyContacts = { navController.navigate(NinoraRoute.EmergencyContactSetup) },
                     onOpenCaregiverLinks = { navController.navigate(NinoraRoute.CaregiverAccess) },
                     onOpenCaregiverHub = { navController.navigate(NinoraRoute.CaregiverDashboard) },
                     onOpenLanguageAudio = { navController.navigate(NinoraRoute.LanguageAudioSettings) },
@@ -771,6 +822,66 @@ fun NinoraNavHost(
                     onShareBackupJson = { json -> onShareText("NINORA Local Backup JSON", json) },
                     onCloudSync = vm::triggerCloudSync,
                     onDeleteAllData = vm::deleteAllData,
+                    onBackClick = { navController.popBackStack() }
+                )
+            }
+
+            // ===== PERSONALIZED MUSIC FEATURE =====
+            composable<NinoraRoute.MusicHome> {
+                val musicState by musicVm.uiState.collectAsStateWithLifecycle()
+                LaunchedEffect(musicState.isLoading, musicState.preferences.hasCompletedSetup) {
+                    if (musicVm.shouldAutoOpenPreferences(musicState.preferences)) {
+                        navController.navigate(NinoraRoute.MusicPreferences)
+                    }
+                }
+                MusicHomeScreen(
+                    uiState = musicState,
+                    onSearchQueryChange = musicVm::onSearchQueryChange,
+                    onLanguageSelected = musicVm::onLanguageFilterSelected,
+                    onCategorySelected = musicVm::onCategoryFilterSelected,
+                    onClearFilters = musicVm::clearFilters,
+                    onSongClick = { song, queue ->
+                        musicVm.playSong(song, queue)
+                        navController.navigate(NinoraRoute.MusicPlayer)
+                    },
+                    onToggleFavourite = musicVm::toggleFavourite,
+                    onOpenPreferences = { navController.navigate(NinoraRoute.MusicPreferences) },
+                    onOpenPlayer = { navController.navigate(NinoraRoute.MusicPlayer) },
+                    onMiniPlayPause = musicVm::togglePlayPause,
+                    onMiniNext = musicVm::playNextSong,
+                    onDismissStatus = musicVm::dismissStatusMessage,
+                    onBackClick = { navController.popBackStack() }
+                )
+            }
+
+            composable<NinoraRoute.MusicPreferences> {
+                val musicState by musicVm.uiState.collectAsStateWithLifecycle()
+                MusicPreferencesScreen(
+                    preferences = musicState.preferences,
+                    availableArtists = musicState.availableArtists,
+                    availableSongs = musicState.songs,
+                    onSavePreferences = { updated ->
+                        musicVm.updatePreferences(updated) {
+                            navController.popBackStack()
+                        }
+                    },
+                    onClearHistory = musicVm::clearListeningHistory,
+                    onBackClick = { navController.popBackStack() }
+                )
+            }
+
+            composable<NinoraRoute.MusicPlayer> {
+                val musicState by musicVm.uiState.collectAsStateWithLifecycle()
+                MusicPlayerScreen(
+                    playerState = musicState.playerState,
+                    onTogglePlayPause = musicVm::togglePlayPause,
+                    onNextSong = musicVm::playNextSong,
+                    onPreviousSong = musicVm::playPreviousSong,
+                    onReplaySong = musicVm::replayCurrentSong,
+                    onSeekTo = musicVm::seekTo,
+                    onToggleRepeat = musicVm::toggleRepeatCurrentSong,
+                    onToggleFavourite = musicVm::toggleFavourite,
+                    onRetry = musicVm::retryCurrentSong,
                     onBackClick = { navController.popBackStack() }
                 )
             }

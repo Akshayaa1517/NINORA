@@ -251,10 +251,10 @@ fun HeroTalkToNinoraCard(
         modifier = modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick),
-        shape = RoundedCornerShape(NinoraRadii.large),
+        shape = RoundedCornerShape(26.dp),
         color = Color.Transparent,
-        border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.35f)),
-        shadowElevation = 10.dp
+        border = BorderStroke(1.5.dp, Color.White.copy(alpha = 0.45f)),
+        shadowElevation = 14.dp
     ) {
         Box(
             modifier = Modifier
@@ -262,9 +262,9 @@ fun HeroTalkToNinoraCard(
                 .background(
                     Brush.linearGradient(
                         colors = listOf(
-                            MaterialTheme.colorScheme.primary,
-                            MaterialTheme.colorScheme.secondary,
-                            MaterialTheme.colorScheme.tertiary.copy(alpha = 0.7f)
+                            Color(0xFF592B91),
+                            Color(0xFF7B4CB8),
+                            Color(0xFF9C6CD5)
                         )
                     )
                 )
@@ -275,9 +275,9 @@ fun HeroTalkToNinoraCard(
                     .background(
                         Brush.verticalGradient(
                             colors = listOf(
-                                Color.White.copy(alpha = 0.25f),
+                                Color.White.copy(alpha = 0.32f),
                                 Color.Transparent,
-                                Color.Black.copy(alpha = 0.15f)
+                                Color.Black.copy(alpha = 0.18f)
                             )
                         )
                     )
@@ -285,7 +285,7 @@ fun HeroTalkToNinoraCard(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 22.dp, horizontal = 16.dp),
+                        .padding(vertical = 24.dp, horizontal = 20.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
@@ -295,28 +295,28 @@ fun HeroTalkToNinoraCard(
                         color = Color.White,
                         textAlign = TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(10.dp))
+                    Spacer(modifier = Modifier.height(12.dp))
                     Box(
                         modifier = Modifier
-                            .size(60.dp)
+                            .size(68.dp)
                             .clip(CircleShape)
-                            .background(Color.White.copy(alpha = 0.25f))
-                            .border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape),
+                            .background(Color.White.copy(alpha = 0.3f))
+                            .border(1.5.dp, Color.White.copy(alpha = 0.7f), CircleShape),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Mic,
                             contentDescription = null,
                             tint = Color.White,
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.size(36.dp)
                         )
                     }
                     if (subtitle != null) {
-                        Spacer(modifier = Modifier.height(8.dp))
+                        Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                            color = Color.White.copy(alpha = 0.92f),
+                            color = Color.White.copy(alpha = 0.95f),
                             textAlign = TextAlign.Center
                         )
                     }

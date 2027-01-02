@@ -99,5 +99,9 @@ data class AppPreferences(
     val darkThemeEnabled: Boolean = false,
     val reducedMotion: Boolean = false,
     val voiceGuidanceEnabled: Boolean = true,
-    val sampleDataSeeded: Boolean = false
+    val sampleDataSeeded: Boolean = false,
+    val userEmail: String = "rajesh.kumar@family.com",
+    val userPhone: String = "+91 98765 43210",
+    val userAge: Int? = 72,
+    val userPhotoUri: String? = null
 )

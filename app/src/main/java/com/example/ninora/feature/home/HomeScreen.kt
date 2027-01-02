@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.Medication
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Psychology
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.ninora.R
+import com.example.ninora.core.components.AuroraBackground
 import com.example.ninora.core.components.EmergencyButton
 import com.example.ninora.core.components.GlassCard
 import com.example.ninora.core.components.HeroTalkToNinoraCard
@@ -68,22 +70,11 @@ fun HomeScreen(
     onNavigateActivities: () -> Unit,
     onNavigateMedications: () -> Unit,
     onNavigateEmergency: () -> Unit,
+    onNavigateMusic: () -> Unit = {},
     onNavigateCaregiverHub: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.background,
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                        MaterialTheme.colorScheme.background
-                    )
-                )
-            )
-    ) {
+    AuroraBackground(modifier = modifier, variant = 0) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -356,6 +347,14 @@ fun HomeScreen(
                     modifier = Modifier.weight(1f)
                 )
             }
+
+            // Music for You quick access tile (preserves all existing tiles)
+            QuickAccessTile(
+                title = stringResource(R.string.music_for_you),
+                icon = Icons.Rounded.MusicNote,
+                onClick = onNavigateMusic,
+                modifier = Modifier.fillMaxWidth()
+            )
 
             // Emergency Assistance Bar
             EmergencyButton(

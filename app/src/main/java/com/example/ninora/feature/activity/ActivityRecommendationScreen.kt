@@ -31,6 +31,7 @@ import com.example.ninora.core.components.AccessibilitySettingsCard
 import com.example.ninora.core.components.ActivityCard
 import com.example.ninora.core.components.AppTopBar
 import com.example.ninora.core.components.AppTopBarStyle
+import com.example.ninora.core.components.AuroraBackground
 import com.example.ninora.core.components.ElderlyFriendlyCard
 import com.example.ninora.core.components.GameCard
 import com.example.ninora.core.components.PrimaryButton
@@ -46,11 +47,10 @@ fun ActivityRecommendationScreen(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-    ) {
+    AuroraBackground(modifier = modifier, variant = 2) {
+        Column(
+            modifier = Modifier.fillMaxSize()
+        ) {
         AppTopBar(
             title = "AI Activity Recommendations",
             subtitle = "Gentle brain games at your own pace",
@@ -220,11 +220,12 @@ fun ActivityRecommendationScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+          }
         }
     }
 }
 
-private fun mapTitleToGame(title: String): GameType = when {
+fun mapTitleToGame(title: String): GameType = when {
     title.contains("Categor", ignoreCase = true) || title.contains("Sort", ignoreCase = true) ->
         GameType.OBJECT_CATEGORIZATION
     title.contains("Order", ignoreCase = true) || title.contains("Routine", ignoreCase = true) ->

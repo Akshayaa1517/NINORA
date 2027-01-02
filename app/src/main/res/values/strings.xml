@@ -60,4 +60,5 @@
     <string name="notification_permission_title">Enable Gentle Reminders?</string>
     <string name="notification_permission_body">Allow notifications so NINORA can deliver calm medication and routine reminders.</string>
     <string name="missed_activity_disclaimer">Note: Missing a tap in the app does not confirm that a medication was skipped or an activity was missed.</string>
+    <string name="music_for_you">Music for You</string>
 </resources>

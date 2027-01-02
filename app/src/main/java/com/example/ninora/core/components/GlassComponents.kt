@@ -9,6 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -233,19 +234,59 @@ fun GlassToggleSwitch(
 @Composable
 fun AuroraBackground(
     modifier: Modifier = Modifier,
+    variant: Int = 0,
     content: @Composable BoxScope.() -> Unit
 ) {
+    val isDark = isSystemInDarkTheme()
+    val colors = if (!isDark) {
+        when (variant % 3) {
+            0 -> listOf(
+                Color(0xFFFDFCFF),
+                Color(0xFFF1E9FC),
+                Color(0xFFE5D5FA),
+                Color(0xFFD8C1F5)
+            )
+            1 -> listOf(
+                Color(0xFFF8F5FF),
+                Color(0xFFEEDFFE),
+                Color(0xFFDAC5F7),
+                Color(0xFFD0B3F2)
+            )
+            else -> listOf(
+                Color(0xFFFAF7FF),
+                Color(0xFFF4ECFE),
+                Color(0xFFE2CCFA),
+                Color(0xFFD5B8F6)
+            )
+        }
+    } else {
+        when (variant % 3) {
+            0 -> listOf(
+                Color(0xFF14111B),
+                Color(0xFF1E172E),
+                Color(0xFF2A1E42),
+                Color(0xFF382558)
+            )
+            1 -> listOf(
+                Color(0xFF120F18),
+                Color(0xFF201833),
+                Color(0xFF2E204A),
+                Color(0xFF3D2B5E)
+            )
+            else -> listOf(
+                Color(0xFF16121F),
+                Color(0xFF1C142D),
+                Color(0xFF281C40),
+                Color(0xFF352454)
+            )
+        }
+    }
+
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(
-                Brush.verticalGradient(
-                    colors = listOf(
-                        MaterialTheme.colorScheme.background,
-                        MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-                        MaterialTheme.colorScheme.background
-                    )
-                )
+                Brush.verticalGradient(colors = colors)
             ),
         content = content
     )

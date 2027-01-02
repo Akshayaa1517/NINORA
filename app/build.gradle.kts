@@ -20,6 +20,12 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // Optional FastAPI NCF recommendation backend URL (no secrets hardcoded).
+        // Override in gradle.properties or CLI: -Pninora.musicRecommenderBaseUrl=https://your-host
+        val musicApiUrl = (project.findProperty("ninora.musicRecommenderBaseUrl") as? String)?.trim().orEmpty()
+        val escapedMusicApiUrl = musicApiUrl.replace("\\", "\\\\").replace("\"", "\\\"")
+        buildConfigField("String", "MUSIC_RECOMMENDER_BASE_URL", "\"$escapedMusicApiUrl\"")
     }
 
     buildTypes {
@@ -80,6 +86,10 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)
+
+    // Media3 ExoPlayer
+    implementation("androidx.media3:media3-exoplayer:1.5.1")
+    implementation("androidx.media3:media3-ui:1.5.1")
 
     // Testing
     testImplementation(libs.junit)

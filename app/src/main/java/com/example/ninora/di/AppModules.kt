@@ -21,10 +21,15 @@ import com.example.ninora.data.local.dao.FamilyMemberDao
 import com.example.ninora.data.local.dao.GameSessionDao
 import com.example.ninora.data.local.dao.MedicationDao
 import com.example.ninora.data.local.dao.MemoryDao
+import com.example.ninora.data.local.dao.MusicDao
 import com.example.ninora.data.local.dao.NotificationDao
 import com.example.ninora.data.local.dao.PhotoDao
 import com.example.ninora.data.local.dao.RoutineDao
 import com.example.ninora.data.local.dao.UserDao
+import com.example.ninora.data.music.HybridMusicRecommendationService
+import com.example.ninora.data.music.LocalOnlyMusicCloudSyncService
+import com.example.ninora.data.music.MusicCloudSyncService
+import com.example.ninora.data.music.MusicRecommendationService
 import com.example.ninora.data.sync.CloudSyncService
 import com.example.ninora.data.sync.LocalOnlyCloudSyncService
 import com.example.ninora.data.repository.LocalAuthRepository
@@ -72,7 +77,8 @@ object DatabaseModule {
             .addMigrations(
                 NinoraDatabase.MIGRATION_1_2,
                 NinoraDatabase.MIGRATION_2_3,
-                NinoraDatabase.MIGRATION_3_4
+                NinoraDatabase.MIGRATION_3_4,
+                NinoraDatabase.MIGRATION_4_5
             )
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
@@ -88,6 +94,7 @@ object DatabaseModule {
     @Provides fun provideGameSessionDao(db: NinoraDatabase): GameSessionDao = db.gameSessionDao()
     @Provides fun provideCaregiverPermissionDao(db: NinoraDatabase): CaregiverPermissionDao = db.caregiverPermissionDao()
     @Provides fun provideNotificationDao(db: NinoraDatabase): NotificationDao = db.notificationDao()
+    @Provides fun provideMusicDao(db: NinoraDatabase): MusicDao = db.musicDao()
 }
 
 @Module
@@ -144,4 +151,10 @@ abstract class BindingsModule {
 
     @Binds @Singleton
     abstract fun bindCloudSyncService(impl: LocalOnlyCloudSyncService): CloudSyncService
+
+    @Binds @Singleton
+    abstract fun bindMusicCloudSyncService(impl: LocalOnlyMusicCloudSyncService): MusicCloudSyncService
+
+    @Binds @Singleton
+    abstract fun bindMusicRecommendationService(impl: HybridMusicRecommendationService): MusicRecommendationService
 }

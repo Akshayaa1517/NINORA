@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
                         onFontScaleChange = mainViewModel::setFontScale,
                         onDarkThemeChange = mainViewModel::setDarkTheme,
                         onReducedMotionChange = mainViewModel::setReducedMotion,
+                        onUpdateProfile = mainViewModel::updateProfile,
                         onLogout = mainViewModel::logout
                     )
                 }

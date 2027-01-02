@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.ninora.core.constants.NinoraConstants
@@ -38,6 +39,10 @@ class NinoraPreferencesDataStore @Inject constructor(
         val REDUCED_MOTION = booleanPreferencesKey("reduced_motion")
         val VOICE_GUIDANCE = booleanPreferencesKey("voice_guidance")
         val SAMPLE_DATA_SEEDED = booleanPreferencesKey("sample_data_seeded")
+        val USER_EMAIL = stringPreferencesKey("user_email")
+        val USER_PHONE = stringPreferencesKey("user_phone")
+        val USER_AGE = intPreferencesKey("user_age")
+        val USER_PHOTO_URI = stringPreferencesKey("user_photo_uri")
     }
 
     override val preferences: Flow<AppPreferences> = context.dataStore.data.map { prefs ->
@@ -53,7 +58,11 @@ class NinoraPreferencesDataStore @Inject constructor(
             darkThemeEnabled = prefs[Keys.DARK_THEME] ?: false,
             reducedMotion = prefs[Keys.REDUCED_MOTION] ?: false,
             voiceGuidanceEnabled = prefs[Keys.VOICE_GUIDANCE] ?: true,
-            sampleDataSeeded = prefs[Keys.SAMPLE_DATA_SEEDED] ?: false
+            sampleDataSeeded = prefs[Keys.SAMPLE_DATA_SEEDED] ?: false,
+            userEmail = prefs[Keys.USER_EMAIL] ?: "rajesh.kumar@family.com",
+            userPhone = prefs[Keys.USER_PHONE] ?: "+91 98765 43210",
+            userAge = prefs[Keys.USER_AGE] ?: 72,
+            userPhotoUri = prefs[Keys.USER_PHOTO_URI]
         )
     }
 
@@ -92,5 +101,21 @@ class NinoraPreferencesDataStore @Inject constructor(
 
     override suspend fun setSampleDataSeeded(seeded: Boolean) {
         context.dataStore.edit { prefs -> prefs[Keys.SAMPLE_DATA_SEEDED] = seeded }
+    }
+
+    override suspend fun updateProfile(name: String, email: String, phone: String, age: Int?, photoUri: String?) {
+        context.dataStore.edit { prefs ->
+            if (name.isNotBlank()) prefs[Keys.USER_NAME] = name
+            if (email.isNotBlank()) prefs[Keys.USER_EMAIL] = email
+            if (phone.isNotBlank()) prefs[Keys.USER_PHONE] = phone
+            if (age != null) {
+                prefs[Keys.USER_AGE] = age
+            }
+            if (photoUri != null) {
+                prefs[Keys.USER_PHOTO_URI] = photoUri
+            } else {
+                prefs.remove(Keys.USER_PHOTO_URI)
+            }
+        }
     }
 }

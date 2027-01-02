@@ -11,6 +11,7 @@ import com.example.ninora.data.local.dao.FamilyMemberDao
 import com.example.ninora.data.local.dao.GameSessionDao
 import com.example.ninora.data.local.dao.MedicationDao
 import com.example.ninora.data.local.dao.MemoryDao
+import com.example.ninora.data.local.dao.MusicDao
 import com.example.ninora.data.local.dao.NotificationDao
 import com.example.ninora.data.local.dao.PhotoDao
 import com.example.ninora.data.local.dao.RoutineDao
@@ -20,9 +21,12 @@ import com.example.ninora.data.local.entity.CaregiverPermissionEntity
 import com.example.ninora.data.local.entity.EmergencyContactEntity
 import com.example.ninora.data.local.entity.FamilyMemberEntity
 import com.example.ninora.data.local.entity.GameSessionEntity
+import com.example.ninora.data.local.entity.ListeningHistoryEntity
 import com.example.ninora.data.local.entity.MedicationEntity
 import com.example.ninora.data.local.entity.MedicationLogEntity
 import com.example.ninora.data.local.entity.MemoryEntity
+import com.example.ninora.data.local.entity.MusicPreferenceEntity
+import com.example.ninora.data.local.entity.MusicSongEntity
 import com.example.ninora.data.local.entity.NotificationEntity
 import com.example.ninora.data.local.entity.PhotoEntity
 import com.example.ninora.data.local.entity.RoutineEntity
@@ -43,9 +47,12 @@ import com.example.ninora.data.local.entity.UserEntity
         ActivityEntity::class,
         GameSessionEntity::class,
         CaregiverPermissionEntity::class,
-        NotificationEntity::class
+        NotificationEntity::class,
+        MusicSongEntity::class,
+        MusicPreferenceEntity::class,
+        ListeningHistoryEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = true
 )
 abstract class NinoraDatabase : RoomDatabase() {
@@ -60,6 +67,7 @@ abstract class NinoraDatabase : RoomDatabase() {
     abstract fun gameSessionDao(): GameSessionDao
     abstract fun caregiverPermissionDao(): CaregiverPermissionDao
     abstract fun notificationDao(): NotificationDao
+    abstract fun musicDao(): MusicDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -156,6 +164,59 @@ abstract class NinoraDatabase : RoomDatabase() {
                         `isRead` INTEGER NOT NULL,
                         `actionRoute` TEXT,
                         PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+            }
+        }
+
+        val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `music_songs` (
+                        `songId` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `artist` TEXT NOT NULL,
+                        `language` TEXT NOT NULL,
+                        `genre` TEXT NOT NULL,
+                        `category` TEXT NOT NULL,
+                        `albumArtwork` TEXT,
+                        `authorisedAudioUrl` TEXT NOT NULL,
+                        `isFavourite` INTEGER NOT NULL,
+                        `playCount` INTEGER NOT NULL,
+                        `durationSeconds` INTEGER NOT NULL,
+                        `isDemoData` INTEGER NOT NULL,
+                        `audioSourceLabel` TEXT NOT NULL,
+                        PRIMARY KEY(`songId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `music_preferences` (
+                        `userId` TEXT NOT NULL,
+                        `preferredLanguagesCsv` TEXT NOT NULL,
+                        `favouriteGenresCsv` TEXT NOT NULL,
+                        `favouriteArtistsCsv` TEXT NOT NULL,
+                        `favouriteSongsCsv` TEXT NOT NULL,
+                        `devotionalPreferencesCsv` TEXT NOT NULL,
+                        `hasCompletedSetup` INTEGER NOT NULL,
+                        `consentToTrackHistory` INTEGER NOT NULL,
+                        `updatedAtMillis` INTEGER NOT NULL,
+                        PRIMARY KEY(`userId`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `music_listening_history` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `userId` TEXT NOT NULL,
+                        `songId` TEXT NOT NULL,
+                        `actionType` TEXT NOT NULL,
+                        `timestampMillis` INTEGER NOT NULL,
+                        `listeningDurationMillis` INTEGER NOT NULL
                     )
                     """.trimIndent()
                 )

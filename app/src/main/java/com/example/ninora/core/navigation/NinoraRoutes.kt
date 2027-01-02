@@ -4,6 +4,7 @@ import kotlinx.serialization.Serializable
 
 sealed interface NinoraRoute {
     // Phase 1 Routes (Screens 01–06)
+    @Serializable data object Splash : NinoraRoute
     @Serializable data object Login : NinoraRoute
     @Serializable data object Home : NinoraRoute
     @Serializable data object MemoryAssistant : NinoraRoute
@@ -49,4 +50,10 @@ sealed interface NinoraRoute {
     @Serializable data object TamilInterface : NinoraRoute
     @Serializable data object HelpAccessibilityGuide : NinoraRoute
     @Serializable data object BackupSyncSettings : NinoraRoute
+    @Serializable data object Settings : NinoraRoute
+
+    // Personalized Music Feature Routes
+    @Serializable data object MusicHome : NinoraRoute
+    @Serializable data object MusicPreferences : NinoraRoute
+    @Serializable data object MusicPlayer : NinoraRoute
 }

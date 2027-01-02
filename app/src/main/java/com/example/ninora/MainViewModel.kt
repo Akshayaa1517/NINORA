@@ -43,4 +43,10 @@ class MainViewModel @Inject constructor(
     fun logout() {
         viewModelScope.launch { authRepository.logout() }
     }
+
+    fun updateProfile(name: String, email: String, phone: String, age: Int?, photoUri: String?) {
+        viewModelScope.launch {
+            preferencesRepository.updateProfile(name, email, phone, age, photoUri)
+        }
+    }
 }
